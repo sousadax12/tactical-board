@@ -1,4 +1,6 @@
 export { exportAsPng } from './PngExporter'
+export { default as StoryboardRenderer } from './StoryboardRenderer'
+export { STORYBOARD_GRID_COLS } from './StoryboardRenderer'
 export { generateShareUrl, decodeShareUrl, isSharePayloadTooLarge } from './ShareLinkGenerator'
 export { exportAsJson } from './JsonExporter'
 export { validateAndParsePlay } from './JsonImporter'

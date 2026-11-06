@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import Konva from 'konva'
 import { exportAsPng } from './PngExporter'
+import StoryboardRenderer from './StoryboardRenderer'
 import { generateShareUrl, isSharePayloadTooLarge } from './ShareLinkGenerator'
 import { exportAsJson } from './JsonExporter'
 import { validateAndParsePlay } from './JsonImporter'
@@ -15,6 +16,7 @@ export default function ExportMenu({ stageRef }: ExportMenuProps): React.ReactEl
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [warning, setWarning] = useState('')
+  const [storyboard, setStoryboard] = useState<{ frames: PlayFrame[]; filename: string } | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -41,6 +43,17 @@ export default function ExportMenu({ stageRef }: ExportMenuProps): React.ReactEl
     const stage = stageRef.current
     if (!stage) return
     exportAsPng(stage, (boardName || 'tactical-play').replace(/\s+/g, '_'))
+    setOpen(false)
+  }
+
+  function handleDownloadStoryboard() {
+    // Requires more than one animation frame to be meaningful.
+    if (frames.length < 2) {
+      setWarning('Add at least two animation frames to export a storyboard')
+      setTimeout(() => setWarning(''), 4000)
+      return
+    }
+    setStoryboard({ frames, filename: (boardName || 'tactical-play').replace(/\s+/g, '_') })
     setOpen(false)
   }
 
@@ -210,6 +223,16 @@ export default function ExportMenu({ stageRef }: ExportMenuProps): React.ReactEl
           >
             ⬇ Download PNG
           </button>
+          {frames.length > 1 && (
+            <button
+              style={{ ...itemStyle, borderTop: '1px solid #2d2d4e' }}
+              onClick={handleDownloadStoryboard}
+              onMouseEnter={(e) => ((e.target as HTMLElement).style.background = '#2d2d4e')}
+              onMouseLeave={(e) => ((e.target as HTMLElement).style.background = 'transparent')}
+            >
+              🎞 Download Storyboard PNG
+            </button>
+          )}
           <button
             style={{ ...itemStyle, borderTop: '1px solid #2d2d4e' }}
             onClick={handleCopyShareLink}
@@ -235,6 +258,14 @@ export default function ExportMenu({ stageRef }: ExportMenuProps): React.ReactEl
             ⬆ Import JSON
           </button>
         </div>
+      )}
+
+      {storyboard && (
+        <StoryboardRenderer
+          frames={storyboard.frames}
+          filename={storyboard.filename}
+          onExport={() => setStoryboard(null)}
+        />
       )}
     </div>
   )
