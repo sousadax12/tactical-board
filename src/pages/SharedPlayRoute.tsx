@@ -109,25 +109,10 @@ function SharedPlayContent({ play }: { play: Play }) {
 }
 
 export default function SharedPlayRoute() {
-  const [play, setPlay] = useState<Play | null>(null)
-  const [error, setError] = useState(false)
+  const [play] = useState<Play | null>(() => decodeShareUrl(window.location.hash.slice(1)))
   const navigate = useNavigate()
 
-  useEffect(() => {
-    const hash = window.location.hash.slice(1)
-    if (!hash) {
-      setError(true)
-      return
-    }
-    const decoded = decodeShareUrl(hash)
-    if (!decoded) {
-      setError(true)
-      return
-    }
-    setPlay(decoded)
-  }, [])
-
-  if (error) {
+  if (!play) {
     return (
       <div style={{
         display: 'flex',
@@ -158,22 +143,6 @@ export default function SharedPlayRoute() {
         >
           Open New Board
         </button>
-      </div>
-    )
-  }
-
-  if (!play) {
-    return (
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        background: '#0f0f1a',
-        color: '#666',
-        fontSize: '14px',
-      }}>
-        Loading...
       </div>
     )
   }
