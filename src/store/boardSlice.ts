@@ -101,7 +101,9 @@ export const useBoardStore = create<BoardStoreState>()(
 
     addPlayer(player) {
       set((draft) => {
+        const snap = snapshot(draft)
         draft.players.push(player)
+        pushUndoCheckpoint(draft, snap)
       })
     },
 
@@ -139,8 +141,10 @@ export const useBoardStore = create<BoardStoreState>()(
       set((draft) => {
         const ball = draft.balls.find((b) => b.id === id)
         if (!ball) return
+        const snap = snapshot(draft)
         ball.x = x
         ball.y = y
+        pushUndoCheckpoint(draft, snap)
       })
     },
 
